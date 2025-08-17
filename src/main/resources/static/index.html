@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Agentic RAG Refactor Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #chat-window {
+            border: 1px solid #ccc;
+            height: 400px;
+            overflow-y: scroll;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        #chat-window div {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            line-height: 1.5; /* Improved line spacing for readability */
+        }
+        #chat-window div.user {
+            background-color: #e0f7fa;
+        }
+        #chat-window div.agent {
+            background-color: #f1f8e9;
+        }
+    </style>
+</head>
+<body>
+<h1>Agentic RAG Code Refactor PoC</h1>
+<div class="container">
+    <label for="repo-url">GitHub Repo URL or Local Path:</label>
+    <input type="text" id="repo-url" placeholder="e.g., https://github.com/user/repo.git or /path/to/local/repo">
+
+    <label for="query">Refactor Query:</label>
+    <textarea id="query" placeholder="e.g., Fetch ShoppingCartEndpoint.java, parse it, and suggest GraphQL refactor"></textarea>
+
+    <button onclick="sendMessage()">Send</button>
+
+    <label for="chat-window">Output:</label>
+    <div id="chat-window"></div>
+</div>
+
+<script>
+    function sendMessage() {
+        const repoUrl = document.getElementById('repo-url').value;
+        const query = document.getElementById('query').value;
+        if (!repoUrl || !query) return alert('Enter repo URL/path and query');
+
+        appendMessage('user', query);
+        fetch('/refactor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ repoUrl, query })
+        })
+        .then(response => response.text())
+        .then(data => appendMessage('agent', data))
+        .catch(error => appendMessage('agent', 'Error: ' + error));
+    }
+
+    function appendMessage(type, message) {
+        const chatWindow = document.getElementById('chat-window');
+        const div = document.createElement('div');
+        div.classList.add(type);
+        div.innerHTML = message.replace(/\n/g, '<br>'); // Replace newlines with <br> for line breaks and multi-line formatting
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+</script>
+</body>
+</html>
